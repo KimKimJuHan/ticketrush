@@ -88,10 +88,17 @@ class ExpiredHoldCleanerTest extends ApiTestSupport {
         assertThat(seatStatus(seat2)).isEqualTo("AVAILABLE");
     }
 
-    /** 정리 쿼리가 행 잠금을 기다리는 상태가 될 때까지 기다린다 (pg_stat_activity로 확인). */
+    /**
+     * 정리 쿼리가 행 잠금을 기다리는 상태가 될 때까지 기다린다 (pg_stat_activity로 확인).
+     *
+     * <p>이 메서드는 선점 트랜잭션 안에서 불린다. PostgreSQL은 pg_stat_activity를 트랜잭션 안에서 처음 읽을 때 스냅샷을 만들고
+     * 트랜잭션이 끝날 때까지 갱신하지 않으므로, 매번 {@code pg_stat_clear_snapshot()}으로 스냅샷을 버리고 다시 읽는다.
+     * 이걸 빼면 정리 작업보다 먼저 조회한 경우 "대기 0건"이 고정되어 테스트가 간헐적으로 실패한다.
+     */
     private void awaitCleanerBlockedOnLock() {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (System.nanoTime() < deadline) {
+            jdbc.execute("SELECT pg_stat_clear_snapshot()");
             Integer waiting = jdbc.queryForObject("""
                     SELECT count(*) FROM pg_stat_activity
                     WHERE wait_event_type = 'Lock' AND query ILIKE 'UPDATE performance_seats%'
