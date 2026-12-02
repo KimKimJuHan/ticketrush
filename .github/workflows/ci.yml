@@ -56,3 +56,30 @@ jobs:
       # Dockerfile이 깨지지 않았는지 PR마다 확인한다. 이미지 푸시(ECR)는 AWS 단계에서 추가한다
       - name: Build image
         run: docker build --tag ticketrush:${{ github.sha }} .
+
+  terraform:
+    name: Terraform
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '~1.17.0'  # 로컬과 같은 버전
+          terraform_wrapper: false
+
+      - name: Format check
+        run: terraform fmt -check -recursive -diff infra/terraform
+
+      # AWS 자격 증명 없이 도는 범위만 검사한다: backend 없이 init 후 문법·타입·참조 검증
+      - name: Validate
+        run: |
+          set -euo pipefail
+          for dir in $(find infra/terraform -name '*.tf' -not -path '*/.terraform/*' -exec dirname {} \; | sort -u); do
+            echo "::group::validate $dir"
+            terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$dir" validate
+            echo "::endgroup::"
+          done

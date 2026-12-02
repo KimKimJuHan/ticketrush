@@ -1,0 +1,6 @@
+# 복사해서 terraform.tfvars로 저장한다 (terraform.tfvars는 커밋하지 않는다).
+#   Copy-Item terraform.tfvars.example terraform.tfvars
+
+region              = "ap-northeast-2"
+monthly_budget_usd  = 20
+budget_alert_emails = ["you@example.com"]

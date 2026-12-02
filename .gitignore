@@ -46,3 +46,20 @@ Thumbs.db
 ### 부하 테스트 원시 결과 (요약은 docs/perf/에 기록) ###
 loadtest/results/*
 !loadtest/results/.gitkeep
+
+### Terraform ###
+# 상태 파일과 실제 값이 든 변수 파일은 비밀값을 포함할 수 있어 올리지 않는다.
+# .terraform.lock.hcl(공급자 버전 고정)과 *.tfvars.example은 커밋한다.
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
