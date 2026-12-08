@@ -9,7 +9,7 @@
 
 ## 결정
 - 애플리케이션: Spring Boot Actuator + Micrometer로 `/actuator/prometheus`에 지표를 노출한다.
-  - `http.server.requests`는 **히스토그램**으로 내보낸다. 평균이 아니라 p95를 SLO로 정했기 때문이다.
+  - `http.server.requests`는 히스토그램으로 내보낸다. 평균이 아니라 p95를 SLO로 정했기 때문이다.
   - 비즈니스 지표를 직접 센다: `ticketrush_seat_holds_total`, `ticketrush_seats_sold_total`,
     `ticketrush_business_errors_total{code}`. 특히 `code="NOT_HOLDER"`는 Lost Update 피해 건수다.
 - 수집·시각화: Prometheus(5초 간격 수집) + Grafana. 데이터소스와 대시보드는 파일로 프로비저닝해 리포에 둔다.
