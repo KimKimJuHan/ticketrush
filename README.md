@@ -1,10 +1,10 @@
-# TicketRush — 트래픽이 몰려도 중복 판매하지 않는 콘서트 예매 서버
+# TicketRush: 트래픽이 몰려도 중복 판매하지 않는 콘서트 예매 서버
 
 ![CI](https://github.com/KimKimJuHan/ticketrush/actions/workflows/ci.yml/badge.svg)
 
-> 인기 공연 오픈 직후 수천 명이 동시에 몰리는 상황을 재현하고, **중복 판매 0건**과 **응답 p95 0.5초**를 목표로 설계·측정·개선한 기록입니다.
+티켓 오픈 직후 1,000명이 좌석 100석에 동시에 몰리는 상황을 재현하고, 중복 판매 0건과 응답 p95 0.5초를 목표로 설계·측정·개선한 기록입니다. 개인 프로젝트, 진행 중입니다.
 
-🚧 **진행 중** · 현재 단계: 비관적 락 적용 완료 → AWS 배포 준비
+현재 단계: 비관적 락 적용 완료, AWS 배포 준비 중
 
 ## 목표 (SLO)
 
@@ -59,8 +59,6 @@ docker compose -f deploy/local/compose.yaml up -d --build
 | Grafana (대시보드 "TicketRush 개요") | http://localhost:3000 (admin / admin) |
 | Prometheus | http://localhost:9090 |
 
-<!-- TODO: 첫 부하 테스트 후 대시보드 캡처를 docs/images/에 추가하고 여기에 넣는다 -->
-
 ## 부하 테스트
 
 1,000명이 동시에 좌석 100석에 몰리는 상황을 k6로 재현하고, 끝난 뒤 DB 정합성까지 검사한다.
@@ -86,5 +84,5 @@ docker compose -f deploy/local/compose.yaml up -d --build
 | ~11/18 | MVP: 공연 조회 · 좌석 조회 · 로그인(JWT) · 좌석 선점 · 예매 확정 | ✅ |
 | ~11/19 | Docker 이미지 · Prometheus·Grafana · 첫 k6 부하 테스트(기준선) | ✅ |
 | 11/20 | 좌석 선점 비관적 락, 잠금 없음과 비교 측정 | ✅ |
-| 12/1~12/14 | Terraform으로 AWS 구축, 자동 배포, 부하 발생기 분리 측정 | |
+| 12/1~12/14 | Terraform으로 AWS 구축, 자동 배포, 부하 발생기 분리 측정 | 진행 중 |
 | 12/15~ | 장애 실험·장애 보고서, 마무리 | |
