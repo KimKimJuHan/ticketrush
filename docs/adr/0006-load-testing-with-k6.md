@@ -12,12 +12,12 @@ ADR-0004에서 좌석 선점은 일부러 동시성 제어 없이 구현했다. 
 DB를 직접 조회해야 확인할 수 있다.
 
 ## 결정
-- 부하 발생기는 **k6**를 쓴다. 시나리오를 JavaScript 코드로 작성해 리포에서 리뷰·버전 관리한다.
-- k6는 `deploy/local/compose.yaml`의 `loadtest` profile로 **Docker 이미지(버전 고정)**를 실행한다. 별도 설치가 필요 없다.
+- 부하 발생기는 k6를 쓴다. 시나리오를 JavaScript 코드로 작성해 리포에서 리뷰·버전 관리한다.
+- k6는 `deploy/local/compose.yaml`의 `loadtest` profile로 Docker 이미지(버전 고정)를 실행한다. 별도 설치가 필요 없다.
 - 판정은 세 가지를 함께 본다.
-  1. **응답**: k6 threshold (p95 SLO, 예상 밖 응답 0건, 거짓 성공 0건)
-  2. **서버 내부**: Prometheus·Grafana (ADR-0005). k6도 remote write로 클라이언트 측 지표를 같은 Prometheus에 보낸다.
-  3. **DB 상태**: 테스트 직후 `loadtest/seed/verify.sql`로 중복 판매, 상태 불일치, 결제 누락을 검사한다.
+  1. 응답: k6 threshold (p95 SLO, 예상 밖 응답 0건, 거짓 성공 0건)
+  2. 서버 내부: Prometheus·Grafana (ADR-0005). k6도 remote write로 클라이언트 측 지표를 같은 Prometheus에 보낸다.
+  3. DB 상태: 테스트 직후 `loadtest/seed/verify.sql`로 중복 판매, 상태 불일치, 결제 누락을 검사한다.
 - 시드는 매번 모든 테이블을 비우고 같은 데이터를 만든다. 실행 간 차이는 코드 변경에서만 생기게 한다.
 - 선점 경쟁 패배(409)와 빼앗긴 선점으로 인한 예매 거절(403 `NOT_HOLDER`)은 측정 대상이므로 실패율에서 제외하고, 에러 코드별 커스텀 카운터로 센다.
 
@@ -31,6 +31,6 @@ DB를 직접 조회해야 확인할 수 있다.
 
 ## 결과
 - `./loadtest/run.ps1` 한 번으로 시드 → 부하 → 검증이 반복 가능하게 실행된다.
-- 로컬에서는 k6와 앱이 CPU를 나눠 쓰므로 절대 수치보다 **같은 환경에서의 전후 비교**에 의미가 있다.
+- 로컬에서는 k6와 앱이 CPU를 나눠 쓰므로 절대 수치보다 같은 환경에서의 전후 비교에 의미가 있다.
   AWS 단계에서는 부하 발생기를 별도 인스턴스로 분리한다.
 - 측정 결과는 `docs/perf/`에 날짜별 리포트로 남기고, 원시 결과 JSON(`loadtest/results/`)은 리포에 올리지 않는다.
