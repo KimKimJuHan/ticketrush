@@ -2,24 +2,23 @@
 
 ![CI](https://github.com/KimKimJuHan/ticketrush/actions/workflows/ci.yml/badge.svg)
 
-티켓 오픈 직후 1,000명이 좌석 100석에 동시에 몰리는 상황을 재현하고, 중복 판매 0건과 응답 p95 0.5초를 목표로 설계·측정·개선한 기록입니다. 개인 프로젝트, 진행 중입니다.
+티켓 오픈 직후 1,000명이 좌석 100석에 동시에 몰리는 상황을 재현하고, 중복 판매 0건과 응답 p95 0.5초를 목표로 설계·측정·개선한 기록입니다.
 
-현재 단계: 비관적 락 적용 완료, AWS 배포 준비 중
+개인 프로젝트이며 2026년 11월에 시작했습니다. 지금은 로컬 환경에서 좌석 잠금 적용과 전후 비교 측정까지 마쳤고, AWS 배포는 다음 단계입니다.
 
 ## 목표 (SLO)
 
-| 지표 | 목표 | 현재 |
-| --- | --- | --- |
-| 좌석 중복 판매 | 0건 | 0건 O |
-| 거짓 성공 (선점 성공 응답 후 좌석을 빼앗김) | 0건 | 0건 O (비관적 락, [ADR-0007](docs/adr/0007-pessimistic-seat-lock.md)) |
-| 예매 API p95 (동시 1,000명) | 500ms 이하 | 1,573ms X (워밍업 후) |
-| 좌석 조회 API p95 (동시 1,000명) | 200ms 이하 | 1,392ms X (워밍업 후) |
-| 요청 성공률 (5xx 제외) | 99.9% 이상 | 100% O (5xx 0건) |
+| 지표 | 목표 | 측정값 | 결과 |
+| --- | --- | --- | --- |
+| 좌석 중복 판매 | 0건 | 0건 | 달성 |
+| 거짓 성공 (선점 성공 응답 후 좌석을 빼앗김) | 0건 | 0건 (비관적 락, [ADR-0007](docs/adr/0007-pessimistic-seat-lock.md)) | 달성 |
+| 예매 API p95 (동시 1,000명) | 500ms 이하 | 1,573ms (잠금 적용 전, 워밍업 후) | 미달 |
+| 좌석 조회 API p95 (동시 1,000명) | 200ms 이하 | 1,392ms (잠금 적용 전, 워밍업 후) | 미달 |
+| 요청 성공률 (5xx 제외) | 99.9% 이상 | 100% (5xx 0건) | 달성 |
 
 ## 기술 스택
 
-Java 21 · Spring Boot · Spring Security(JWT) · Spring Data JPA · PostgreSQL · Redis · Flyway · Testcontainers · Docker Compose · GitHub Actions
-Docker · Prometheus · Grafana · k6 · (예정) Terraform · AWS
+Java 21 · Spring Boot · Spring Security(JWT) · Spring Data JPA · PostgreSQL · Redis · Flyway · Testcontainers · GitHub Actions · Docker Compose · Prometheus · Grafana · k6
 
 ## 설계 문서
 
@@ -78,11 +77,10 @@ docker compose -f deploy/local/compose.yaml up -d --build
 
 ## 진행 기록
 
-| 기간 | 단계 | 상태 |
-| --- | --- | --- |
-| ~11/16 | 설계(ERD, API, ADR), 뼈대, CI, 중복 판매 방지 제약조건 테스트 | O |
-| ~11/18 | MVP: 공연 조회 · 좌석 조회 · 로그인(JWT) · 좌석 선점 · 예매 확정 | O |
-| ~11/19 | Docker 이미지 · Prometheus·Grafana · 첫 k6 부하 테스트(기준선) | O |
-| 11/20 | 좌석 선점 비관적 락, 잠금 없음과 비교 측정 | O |
-| 12/1~12/14 | Terraform으로 AWS 구축, 자동 배포, 부하 발생기 분리 측정 | 진행 중 |
-| 12/15~ | 장애 실험·장애 보고서, 마무리 | |
+| 시기 | 단계 |
+| --- | --- |
+| 2026.11 | 설계(ERD, API, ADR), CI, 중복 판매 방지 제약조건 테스트 |
+| 2026.11 | 공연 조회, 좌석 조회, 로그인(JWT), 좌석 선점, 예매 확정 |
+| 2026.11 | Docker 이미지, Prometheus·Grafana, 첫 k6 부하 테스트(잠금 없는 기준선) |
+| 2026.11 | 좌석 선점에 비관적 락 적용, 잠금 없음과 비교 측정 |
+| 예정 | Terraform으로 AWS 구축, 부하 발생기를 분리해 다시 측정, 장애 실험 |
